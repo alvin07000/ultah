@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 22nd Birthday, Nanay! | SI Love System v22.0</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (Utama), Playfair Display (Romantis), JetBrains Mono (Gaya Anak SI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Konfigurasi Palet Soft Pink & Animasi Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pinkbg: '#FFF0F5',
+            pinksoft: '#FFE4E9',
+            pinkmid: '#FF8FAB',
+            pinkaccent: '#FB6F92',
+            berry: '#590D22',
+            berrysoft: '#800F2F',
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-8px)' },
+              '40%, 80%': { transform: 'translateX(8px)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            spinSlow: {
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(251, 111, 146, 0.45)' },
+              '50%': { boxShadow: '0 0 0 12px rgba(251, 111, 146, 0)' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.42s ease-in-out',
+            floatSlow: 'floatSlow 3.8s ease-in-out infinite',
+            fadeUp: 'fadeUp 0.6s ease-out forwards',
+            spinSlow: 'spinSlow 4s linear infinite',
+            pulseGlow: 'pulseGlow 2s ease-in-out infinite',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-pinkbg text-berry font-sans antialiased selection:bg-pinkmid/40 selection:text-berry overflow-x-hidden">
+
+  <!-- =========================================================
+       ELEMEN AUDIO LATAR (MP3)
+       Taruh file "lagu.mp3" di folder yang sama dengan index.html
+       ========================================================= -->
+  <audio id="bgMusic" loop preload="auto">
+    <source id="bgMusicSource" src="lagu.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Canvas Confetti Responsif -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- Toast Notification (Pengganti alert()) -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[1000] w-[92%] max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div class="bg-berry/95 text-white px-4 py-3 rounded-2xl shadow-xl border border-pinkmid/40 flex items-center gap-3 backdrop-blur-md">
+      <span id="toast-icon" class="text-lg shrink-0">✨</span>
+      <p id="toast-message" class="text-xs sm:text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOMBOL MELAYANG PLAY / PAUSE MUSIK (FLOATING BUTTON)
+       Muncul setelah berhasil login di pojok kanan bawah
+       ========================================================= -->
+  <button
+    type="button"
+    id="floating-music-btn"
+    onclick="toggleMusic()"
+    aria-label="Putar atau jeda musik latar"
+    style="position: fixed; bottom: 20px; right: 20px; z-index: 999;"
+    class="hidden items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-pinkaccent to-pinkmid text-white font-semibold text-xs sm:text-sm shadow-xl shadow-pinkaccent/40 border-2 border-white/80 hover:scale-105 active:scale-95 transition-all duration-300"
+  >
+    <span id="floating-music-disc" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/25 text-sm">
+      🎵
+    </span>
+    <span id="floating-music-text" class="tracking-wide">🔇 Play</span>
+  </button>
+
+  <!-- =========================================================
+       HALAMAN 1: ACCESS GATE (LOGIN PIN 6 DIGIT)
+       ========================================================= -->
+  <section id="login-screen" class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative overflow-hidden bg-gradient-to-br from-pinkbg via-white to-pinksoft">
+    <!-- Dekorasi Soft Glow -->
+    <div class="absolute -top-24 -left-24 w-72 h-72 bg-pinkmid/25 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-pinkaccent/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Kartu Login -->
+    <div id="login-card" class="relative z-10 w-full max-w-md bg-white/90 backdrop-blur-xl border border-pinksoft rounded-3xl shadow-2xl shadow-pinkmid/25 p-6 sm:p-8 transition-all duration-500">
+
+      <!-- Judul & Ikon -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pinksoft to-pinkbg border border-pinkmid/40 flex items-center justify-center shadow-inner mb-4 animate-floatSlow">
+          <svg class="w-8 h-8 text-pinkaccent" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-berry leading-tight">
+          Akses Terbatas
+        </h1>
+        <p class="text-sm sm:text-base text-berry/80 mt-1 font-medium">
+          Khusus yang Lagi Ulang Tahun 🎂💗
+        </p>
+        <p class="text-xs text-berry/70 mt-2.5 bg-pinkbg px-3.5 py-1.5 rounded-xl border border-pinksoft">
+          Clue PIN: 6 angka tanggal lahir si cantik (DDMMYY)
+        </p>
+      </div>
+
+      <!-- Indikator 6 Titik PIN -->
+      <div class="mb-4">
+        <div id="pin-dots" class="flex items-center justify-center gap-3 mb-3">
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+          <div class="pin-dot w-4 h-4 rounded-full border-2 border-pinkmid bg-white transition-all duration-200"></div>
+        </div>
+
+        <!-- Input Manual (Bisa ketik langsung di HP/Laptop) -->
+        <div class="max-w-[230px] mx-auto">
+          <input
+            id="pin-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="Masukkan 6 digit PIN"
+            autocomplete="off"
+            class="w-full text-center font-mono tracking-[0.35em] text-sm bg-pinkbg/60 border border-pinkmid/50 rounded-xl py-2.5 px-3 text-berry placeholder:tracking-normal placeholder:font-sans placeholder:text-xs placeholder:text-berry/45 focus:outline-none focus:ring-2 focus:ring-pinkaccent/50 focus:border-pinkaccent transition"
+          />
+        </div>
+
+        <!-- Pesan Error Lucu -->
+        <div class="min-h-[2.5rem] mt-2 flex items-center justify-center text-center">
+          <p id="pin-error-text" class="text-xs sm:text-sm font-medium text-pinkaccent hidden"></p>
+        </div>
+      </div>
+
+      <!-- Keypad Angka Touch-Friendly -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-[270px] mx-auto">
+        <button type="button" data-num="1" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">1</button>
+        <button type="button" data-num="2" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">2</button>
+        <button type="button" data-num="3" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">3</button>
+        <button type="button" data-num="4" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">4</button>
+        <button type="button" data-num="5" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">5</button>
+        <button type="button" data-num="6" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">6</button>
+        <button type="button" data-num="7" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">7</button>
+        <button type="button" data-num="8" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">8</button>
+        <button type="button" data-num="9" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">9</button>
+
+        <button type="button" id="keypad-clear" class="py-3 rounded-2xl bg-pinksoft hover:bg-pinkmid/40 active:scale-95 border border-pinkmid/40 text-xs font-semibold text-berry transition">Hapus</button>
+        <button type="button" data-num="0" class="keypad-btn py-3 rounded-2xl bg-pinkbg/70 hover:bg-pinksoft active:scale-95 border border-pinkmid/35 text-lg font-semibold text-berry shadow-sm transition">0</button>
+        <button type="button" id="keypad-back" aria-label="Hapus satu angka" class="py-3 rounded-2xl bg-pinksoft hover:bg-pinkmid/40 active:scale-95 border border-pinkmid/40 flex items-center justify-center text-berry transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tombol Masuk / Login -->
+      <button type="button" id="login-submit-btn" class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-pinkaccent to-pinkmid text-white font-semibold shadow-lg shadow-pinkaccent/35 hover:opacity-95 active:scale-[0.98] transition">
+        Masuk Dong 🎀
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       HALAMAN 2: DASHBOARD UTAMA & UCAPAN ULANG TAHUN
+       ========================================================= -->
+  <main id="main-app" class="hidden min-h-screen w-full pb-28 bg-gradient-to-b from-pinkbg via-white to-pinksoft/60">
+
+    <!-- Navbar Sticky Minimalis -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-pinksoft">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-pinkaccent to-pinkmid text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm">
+            N
+          </div>
+          <div>
+            <p class="text-sm font-bold text-berry leading-none">SUT NANAY</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[11px] font-semibold border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Online &amp; Happy
+          </span>
+          <button type="button" id="confetti-trigger-btn" title="Ledakkan Confetti!" class="px-3 py-1.5 rounded-full bg-pinksoft hover:bg-pinkmid/40 text-berry text-xs font-semibold border border-pinkmid/40 active:scale-95 transition">
+            🎉 Confetti
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 space-y-12 sm:space-y-16">
+
+      <!-- 1. HERO HEADER -->
+      <section class="relative rounded-3xl bg-gradient-to-br from-white via-pinkbg to-pinksoft/80 border border-pinkmid/40 p-6 sm:p-10 shadow-xl shadow-pinkmid/20 overflow-hidden text-center">
+        <div class="absolute -top-12 -right-12 w-48 h-48 bg-pinkmid/25 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-pinkaccent/15 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <!-- Badge Sistem -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 text-berry font-mono text-xs font-semibold border border-pinkmid/50 shadow-sm mb-4">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>System Status: Online &amp; Happy</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold text-berry leading-tight">
+            Happy <span id="hero-age">22</span>nd Birthday, <span id="hero-name" class="text-pinkaccent italic">Nanay</span>! 🎂🎀
+          </h1>
+
+          <p class="mt-4 max-w-xl text-sm sm:text-base text-berry/80 leading-relaxed">
+            Selamat bertambah usia ke-22, cantikkk. Web ini ta buat just for you!!!
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a href="#surat-section" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-pinkaccent to-pinkmid text-white text-sm font-semibold shadow-md shadow-pinkaccent/30 hover:opacity-95 transition">
+              Buka Pesan Rahasia 💌
+            </a>
+            <a href="#voucher-section" class="px-5 py-3 rounded-2xl bg-white hover:bg-pinkbg text-berry text-sm font-semibold border border-pinkmid/50 shadow-sm transition">
+              Klaim Voucher Hadiah 🎟️
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MINI DASHBOARD "RELATIONSHIP ANALYTICS" -->
+      <section id="dashboard-section" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry mt-0.5">
+              Dashboard Statistik Nanay 📊
+            </h2>
+          </div>
+          <p class="font-mono text-xs text-berry/75 bg-white px-3.5 py-1.5 rounded-xl border border-pinksoft self-start sm:self-auto shadow-sm">
+            live • <span id="live-clock">--:--:--</span>
+          </p>
+        </div>
+
+        <!-- Counter Real-Time Total Waktu Bersama -->
+        <div class="rounded-3xl bg-gradient-to-r from-berry via-berrysoft to-pinkaccent p-6 sm:p-8 text-white shadow-xl shadow-pinkaccent/25 relative overflow-hidden">
+          <div class="absolute right-4 top-3 opacity-15 text-7xl sm:text-8xl select-none pointer-events-none">💗</div>
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-widest text-pinksoft">Uptime Umur Nanay</p>
+              <h3 class="text-xl sm:text-2xl font-bold mt-1">Total Waktu Nanay Mewarnai Dunia</h3>
+              <p id="anniversary-caption" class="text-xs sm:text-sm text-pinksoft/90 mt-1">Dihitung otomatis secara real-time</p>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+              <div class="bg-white/15 backdrop-blur-md rounded-2xl px-2.5 sm:px-4 py-3 border border-white/25">
+                <p id="counter-days" class="font-mono text-xl sm:text-3xl font-bold">0</p>
+                <p class="text-[11px] sm:text-xs text-pinksoft mt-0.5">Hari</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-md rounded-2xl px-2.5 sm:px-4 py-3 border border-white/25">
+                <p id="counter-hours" class="font-mono text-xl sm:text-3xl font-bold">00</p>
+                <p class="text-[11px] sm:text-xs text-pinksoft mt-0.5">Jam</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-md rounded-2xl px-2.5 sm:px-4 py-3 border border-white/25">
+                <p id="counter-minutes" class="font-mono text-xl sm:text-3xl font-bold">00</p>
+                <p class="text-[11px] sm:text-xs text-pinksoft mt-0.5">Menit</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-md rounded-2xl px-2.5 sm:px-4 py-3 border border-white/25">
+                <p id="counter-seconds" class="font-mono text-xl sm:text-3xl font-bold">00</p>
+                <p class="text-[11px] sm:text-xs text-pinksoft mt-0.5">Detik</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Kartu Metrik KPI Gaya SI -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- KPI 1: Level Kangen -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pinksoft shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-pinkbg text-pinkaccent font-semibold">METRIC_MISS U</span>
+              <span class="text-2xl">🥺</span>
+            </div>
+            <p class="text-xs font-medium text-berry/70">Level Kangen</p>
+            <p class="font-mono text-3xl font-bold text-pinkaccent mt-1">99.9%</p>
+            <p class="text-xs text-berry/75 mt-2">Status: Hampir overload setiap hari, butuh ketemu secepatnya.</p>
+          </div>
+
+          <!-- KPI 2: Status Prioritas -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pinksoft shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-pinkbg text-berry font-semibold">PRIORITY</span>
+              <span class="text-2xl">👑</span>
+            </div>
+            <p class="text-xs font-medium text-berry/70">Status Prioritas</p>
+            <p class="font-serif text-3xl font-bold text-berry mt-1">Utama #1</p>
+            <p class="text-xs text-berry/75 mt-2">Tidak tergantikan di semua jadwal dan doa harian.</p>
+          </div>
+
+          <!-- KPI 3: Target Kebahagiaan Usia 22 (dengan Progress Bar Animasi) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pinksoft shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">GOAL_V22</span>
+                <span class="text-2xl">✨</span>
+              </div>
+              <p class="text-xs font-medium text-berry/70">Target Kebahagiaan Usia 22</p>
+              <div class="flex items-baseline justify-between mt-1">
+                <p class="font-mono text-3xl font-bold text-emerald-600">100%</p>
+                <span class="text-[11px] font-semibold text-emerald-600">Achieved ✓</span>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="w-full h-3 bg-pinksoft rounded-full overflow-hidden">
+                <div id="happiness-progress-bar" class="h-full rounded-full bg-gradient-to-r from-pinkaccent via-pinkmid to-emerald-400 transition-all duration-1000 ease-out" style="width: 0%;"></div>
+              </div>
+              <p class="text-[11px] text-berry/70 mt-2">Wajib bahagia, sehat, dan makin bersinar tahun ini!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SURAT UCAPAN INTERAKTIF (AMPLOP DIGITAL) -->
+      <section id="surat-section" class="space-y-5">
+        <div class="text-center">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry mt-0.5">
+            Surat Ucapan untuk Nanay 💌
+          </h2>
+        </div>
+
+        <!-- State Amplop Tertutup -->
+        <div id="envelope-closed" class="max-w-xl mx-auto bg-gradient-to-br from-white to-pinksoft/80 rounded-3xl border-2 border-dashed border-pinkmid/70 p-8 sm:p-10 text-center shadow-lg shadow-pinkmid/20">
+          <div class="w-24 h-24 mx-auto rounded-3xl bg-white border border-pinksoft shadow-md flex items-center justify-center mb-5 animate-floatSlow">
+            <svg class="w-12 h-12 text-pinkaccent" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-berry">Ada Pesan Rahasia For U</h3>
+          <p class="text-sm text-berry/75 mt-2 mb-6">
+            Pencet tombol di bawah buat membuka amplop digital ulang tahun ke-22 from me.
+          </p>
+          <button type="button" id="open-letter-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pinkaccent to-pinkmid text-white font-semibold shadow-lg shadow-pinkaccent/35 hover:opacity-95 active:scale-95 transition">
+            <span>Pencet Aku</span>
+            <span>✨</span>
+          </button>
+        </div>
+
+        <!-- State Surat Terbuka (Efek Ketikan) -->
+        <div id="envelope-opened" class="hidden max-w-2xl mx-auto bg-white rounded-3xl border border-pinkmid/50 p-6 sm:p-10 shadow-xl shadow-pinkmid/25 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-pinkaccent via-pinkmid to-pinksoft"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-6 pb-4 border-b border-pinksoft">
+            <div>
+              <p class="font-mono text-xs text-pinkaccent">TO: NANAY (22nd EDITION)</p>
+              <h3 class="font-serif text-xl sm:text-2xl font-bold text-berry italic">Untuk Kesayanganku, Nanay</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="skip-typing-btn" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-pinksoft text-berry hover:bg-pinkmid/40 transition">
+                Tampilkan Semua
+              </button>
+              <button type="button" id="replay-typing-btn" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-pinksoft text-berry hover:bg-pinkmid/40 transition">
+                Ulangi Ketikan ↻
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Teks Ketikan -->
+          <div id="letter-content" class="text-sm sm:text-base text-berry/90 leading-relaxed whitespace-pre-line min-h-[190px]"></div>
+
+          <div id="letter-signature" class="hidden mt-8 pt-5 border-t border-pinksoft flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <p class="text-xs text-berry/70">Ditulis dengan penuh cinta,</p>
+              <p class="font-serif text-lg font-bold text-pinkaccent mt-0.5">Mantanmu yang selalu sayang kamu 💗</p>
+            </div>
+            <span class="font-mono text-xs px-3 py-1.5 rounded-xl bg-pinkbg text-berry border border-pinksoft">
+              STATUS: FOREVER_YOURS
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. GALERI KENANGAN (SLIDER RESPONSIF + TOUCH SWIPE) -->
+      <section id="gallery-section" class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-pinkaccent">
+              // Memory Database
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry mt-0.5">
+              Galeri Kenangan 📸
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-berry/75">Geser foto atau klik panah untuk melihat momen seru kita</p>
+        </div>
+
+        <div class="relative max-w-3xl mx-auto">
+          <div id="carousel-viewport" class="overflow-hidden rounded-3xl border border-pinkmid/40 bg-white shadow-lg shadow-pinkmid/20">
+            <div id="carousel-track" class="flex transition-transform duration-500 ease-out"></div>
+          </div>
+
+          <!-- Tombol Navigasi -->
+          <button type="button" id="carousel-prev" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-berry border border-pinkmid/40 shadow-md flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <button type="button" id="carousel-next" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 hover:bg-white text-berry border border-pinkmid/40 shadow-md flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+
+          <!-- Indikator Dots -->
+          <div id="carousel-dots" class="flex items-center justify-center gap-2 mt-4"></div>
+        </div>
+      </section>
+
+      <!-- 5. SISTEM REDEEM VOUCHER DIGITAL (TERHUBUNG KE WHATSAPP) -->
+      <section id="voucher-section" class="space-y-6">
+        <div class="text-center max-w-2xl mx-auto">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-berry mt-0.5">
+            Voucher Spesial Ulang Tahun 🎟️
+          </h2>
+          <p class="text-sm text-berry/80 mt-2">
+            Khusus buat Nanay! Pilih voucher yang km mw, klik <strong>Klaim Sekarang</strong>, dan pesan otomatis akan langsung terkirim ke WhatsAppku.
+          </p>
+        </div>
+
+        <!-- Grid 4 Kartu Voucher -->
+        <div id="voucher-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+        <!-- Tombol Reset Status Klaim -->
+        <div class="text-center pt-1">
+          <button type="button" id="reset-vouchers-btn" class="text-xs font-mono text-berry/60 hover:text-pinkaccent underline underline-offset-4 transition">
+            Reset status klaim voucher
+          </button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-8 border-t border-pinkmid/30 text-center space-y-1.5">
+        <p class="font-serif text-lg font-bold text-berry">
+          Happy 22nd Birthday, Nanay! 🌸
+        </p>
+        <p class="font-mono text-xs text-berry/65">
+          Built with ❤️
+        </p>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       JAVASCRIPT: KONFIGURASI TERPUSAT & LOGIKA APLIKASI
+       ========================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI TERPUSAT (EDIT BAGIAN INI SEBELUM DEPLOY)
+     * =========================================================================
+     * Semua data penting ada di sini agar mudah kamu ubah tanpa perlu mencari
+     * di dalam kode HTML.
+     */
+    const CONFIG = {
+      // 1. Data Pacar & PIN Login (6 digit)
+      nama: "Nanay",
+      umur: 22,
+      pin: "291104",
+
+      // 2. Nomor WhatsApp kamu (Format internasional tanpa +, diawali 62)
+      // Contoh: "6281234567890"
+      whatsappNumber: "081227699495",
+
+      // 3. Tanggal Jadian untuk menghitung real-time "Total Waktu Bersama"
+      // Format: "YYYY-MM-DD"
+      anniversaryDate: "2004-11-29",
+
+      // 4. Nama file lagu MP3 (taruh file ini di folder yang sama dengan index.html)
+      audioFile: "lagu.mp3",
+
+      // 5. Pesan error lucu jika PIN salah
+      wrongPinMessages: [
+        "Eits, salah! Masa tanggal lahir sendiri lupa sih? Coba lagi ya! 😜",
+        "Akses ditolak! Clue-nya 6 angka tanggal lahir si cantik (DDMMYY) 🎀",
+        "Hayo salah lagi~ Tarik napas dulu terus ketik pelan-pelan ya sayang 💗",
+        "Error 401: Cuma yang ulang tahun hari ini yang boleh masuk! 🎂"
+      ],
+
+      // 6. Isi Surat Ucapan Ulang Tahun ke-22 (Bahasa Indonesia)
+      letterText:
+`Selamat ulang tahun yang ke-22 ya, Nanay sayang! 🎂💗
+
+Terima kasih sudah hadir dan jadi bagian paling indah di hidup aku. Di umur baru ini, aku selalu doain semoga semua hal baik datang menghampiri kamu, kesehatan, kebahagiaan, rezeki yang lancar, dan semua mimpi yang lagi kamu kejar satu per satu bakal terwujud.
+
+Kalau diibaratkan sistem, kehadiran kamu itu kayak upgrade terbaik yang bikin hari-hariku jauh lebih stabil, hangat, dan penuh warna. Terima kasih sudah selalu sabar, selalu suportif, dan tetap jadi Nanay yang manis serta bikin kangen setiap hari.
+
+Maaf ya klo aku cuma bisa ngasih sedikit di hari spesialmu ini. Aku ngasih kamu sesuai dengan kemampuanku, aku mau buat kerajinan tangan kayak yang sering kamu buat tapi kamu tau sendiri motorik ku kacau jadi gagal trus.
+
+Maaf klo selama ini perilaku ku ke kamu sering buat kamu sedih dan marah, tapi untukmu aku bakal rajin belajar buat kamu. semoga kita selalu ada alasan buat bareng trus ya cantikkk.
+
+Jangan lupa buat selalu sayang sama diri sendiri, jangan terlalu capek, dan ingat kalau kamu selalu punya aku buat cerita, ketawa, makan enak, nonton, jajan, dan jalan-jalan kapan pun kamu mau.
+
+Happy 22nd Birthday, cantikku. Semoga tahun ini jadi tahun paling membahagiakan buat kamu! ✨🌸`,
+
+      // 7. Galeri Kenangan (Ganti url dengan file foto asli, misal: "foto1.jpg")
+      galleryPhotos: [
+        { url: "./foto1.jpeg", caption: "Seruwww banget, meskipun berantem tapi tetep seruwww" },
+        { url: "./foto2.jpeg", caption: "Happy banget si ini, soalnya ga ekspek bakal disamperin ke semarang" },
+        { url: "./foto3.jpeg", caption: "muuuuaaaaanissss banget 2 ciptaan tuhan ini" }
+      ],
+
+      // 8. Daftar 4 Voucher Digital yang terhubung otomatis ke WhatsApp
+      vouchers: [
+        {
+          id: "voucher-makan",
+          code: "VCR-NNY-01",
+          title: "Voucher Bebas Pilih Mam",
+          subtitle: "Bebas tentukan mam yang kamu suka atau mau",
+          description: "Mau rokavile, bebek mropol, dapur bunda, mau makan bebas kmu yang pilih, aku blanje",
+          icon: "🍽️",
+          waMessage: "Halo! Aku Nanay, mau klaim Voucher Bebas Pilih Makan nih! 🍽️💗"
+        },
+        {
+          id: "voucher-nonton",
+          code: "VCR-NNY-02",
+          title: "Voucher Nonton",
+          subtitle: "Bebas pilih film & bioskop kesukaan",
+          description: "Berlaku untuk nonton film pilihanmu",
+          icon: "🎬",
+          waMessage: "Halo! Aku Nanay, mau klaim Voucher Nonton nih! 🎬🍿"
+        },
+        {
+          id: "voucher-jajan",
+          code: "VCR-NNY-03",
+          title: "Voucher Jajan",
+          subtitle: "Kopi, boba, es krim, atau dessert manis",
+          description: "Kapan pun lagi pengen jajan manis kayak kamu langsung klaim voucher ini tanpa syarat!",
+          icon: "🧋",
+          waMessage: "Halo! Aku Nanay, mau klaim Voucher Jajan nih! 🧋🍰"
+        },
+        {
+          id: "voucher-jalan",
+          code: "VCR-NNY-04",
+          title: "Voucher Jalan-Jalan",
+          subtitle: "Quality time & jalan-jalan seharian",
+          description: "Seharian penuh khusus buat quality time, keliling tempat estetik, sama foto-foto OOTD!",
+          icon: "🚗",
+          waMessage: "Halo! Aku Nanay, mau klaim Voucher Jalan-Jalan nih! 🚗✨"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       1. TOAST NOTIFICATION (PENGGANTI ALERT)
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message, icon = "✨") {
+      const container = document.getElementById("toast-container");
+      document.getElementById("toast-message").textContent = message;
+      document.getElementById("toast-icon").textContent = icon;
+
+      container.classList.remove("opacity-0", "-translate-y-4");
+      container.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.remove("opacity-100", "translate-y-0");
+        container.classList.add("opacity-0", "-translate-y-4");
+      }, 3400);
+    }
+
+    /* =========================================================================
+       2. SISTEM AUDIO MP3 & TOMBOL MELAYANG PLAY / PAUSE
+       ========================================================================= */
+    const bgMusic = document.getElementById("bgMusic");
+    const bgMusicSource = document.getElementById("bgMusicSource");
+    const floatingMusicBtn = document.getElementById("floating-music-btn");
+    const floatingMusicDisc = document.getElementById("floating-music-disc");
+    const floatingMusicText = document.getElementById("floating-music-text");
+
+    // Sinkronkan sumber audio dari CONFIG.audioFile
+    if (CONFIG.audioFile) {
+      bgMusicSource.src = CONFIG.audioFile;
+      bgMusic.load();
+    }
+
+    function updateFloatingMusicUI(isPlaying) {
+      if (isPlaying) {
+        floatingMusicText.textContent = "🔊 Pause";
+        floatingMusicDisc.classList.add("animate-spinSlow");
+        floatingMusicBtn.classList.add("animate-pulseGlow");
+      } else {
+        floatingMusicText.textContent = "🔇 Play";
+        floatingMusicDisc.classList.remove("animate-spinSlow");
+        floatingMusicBtn.classList.remove("animate-pulseGlow");
+      }
+    }
+
+    // Dipanggil otomatis saat login berhasil
+    function startBackgroundMusic() {
+      bgMusic.volume = 0.5;
+      bgMusic.play()
+        .then(() => {
+          updateFloatingMusicUI(true);
+        })
+        .catch((error) => {
+          console.warn("Audio belum bisa diputar (pastikan file lagu.mp3 tersedia):", error);
+          updateFloatingMusicUI(false);
+        });
+    }
+
+    // Dipanggil oleh tombol melayang Play / Pause
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.volume = 0.5;
+        bgMusic.play()
+          .then(() => {
+            updateFloatingMusicUI(true);
+            showToast("Musik latar diputar 🎶", "🔊");
+          })
+          .catch((error) => {
+            console.warn("Gagal memutar lagu:", error);
+            updateFloatingMusicUI(false);
+            showToast(`File "${CONFIG.audioFile}" belum ditemukan di folder yang sama.`, "🎵");
+          });
+      } else {
+        bgMusic.pause();
+        updateFloatingMusicUI(false);
+        showToast("Musik latar dijeda", "🔇");
+      }
+    }
+
+    // Pastikan UI tetap sinkron jika audio berhenti/berjalan
+    bgMusic.addEventListener("play", () => updateFloatingMusicUI(true));
+    bgMusic.addEventListener("pause", () => updateFloatingMusicUI(false));
+
+    /* =========================================================================
+       3. ENGINE CONFETTI CANVAS (RESPONSIF)
+       ========================================================================= */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti(count = 120) {
+      const colors = ["#FB6F92", "#FF8FAB", "#FFE4E9", "#590D22", "#FDE68A", "#FFFFFF"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.32 + (Math.random() * 60 - 30),
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 5,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10,
+          gravity: 0.16 + Math.random() * 0.08,
+          opacity: 1,
+          shape: Math.random() > 0.35 ? "rect" : "circle"
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rotation += p.rotationSpeed;
+        p.opacity -= 0.007;
+
+        if (p.opacity <= 0 || p.y > confettiCanvas.height + 30) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = p.opacity;
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+
+        if (p.shape === "rect") {
+          confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.6);
+        } else {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+          confettiCtx.fill();
+        }
+        confettiCtx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =========================================================================
+       4. LOGIKA HALAMAN LOGIN (ACCESS GATE)
+       ========================================================================= */
+    let currentPin = "";
+    let wrongAttempts = 0;
+
+    const loginScreen = document.getElementById("login-screen");
+    const loginCard = document.getElementById("login-card");
+    const mainApp = document.getElementById("main-app");
+    const pinInput = document.getElementById("pin-input");
+    const pinDots = document.querySelectorAll(".pin-dot");
+    const pinErrorText = document.getElementById("pin-error-text");
+
+    function updatePinUI() {
+      pinInput.value = currentPin;
+      pinDots.forEach((dot, idx) => {
+        if (idx < currentPin.length) {
+          dot.classList.remove("bg-white", "border-pinkmid");
+          dot.classList.add("bg-pinkaccent", "border-pinkaccent", "scale-110");
+        } else {
+          dot.classList.add("bg-white", "border-pinkmid");
+          dot.classList.remove("bg-pinkaccent", "border-pinkaccent", "scale-110");
+        }
+      });
+    }
+
+    function triggerWrongPin() {
+      const msg = CONFIG.wrongPinMessages[wrongAttempts % CONFIG.wrongPinMessages.length];
+      wrongAttempts++;
+      pinErrorText.textContent = msg;
+      pinErrorText.classList.remove("hidden");
+
+      loginCard.classList.remove("animate-shake");
+      void loginCard.offsetWidth;
+      loginCard.classList.add("animate-shake");
+
+      setTimeout(() => {
+        currentPin = "";
+        updatePinUI();
+      }, 450);
+    }
+
+    function verifyPin() {
+      if (currentPin.length < 6) {
+        pinErrorText.textContent = "PIN harus 6 digit ya sayang, lengkapi dulu yuk! 💗";
+        pinErrorText.classList.remove("hidden");
+        return;
+      }
+
+      if (currentPin === CONFIG.pin) {
+        pinErrorText.classList.add("hidden");
+
+        // 1. Putar musik latar otomatis (volume 0.5)
+        startBackgroundMusic();
+
+        // 2. Ledakkan confetti & tampilkan toast sambutan
+        launchConfetti(140);
+        showToast(`Akses diterima! Happy ${CONFIG.umur}nd Birthday, ${CONFIG.nama}! 🎉`, "🎀");
+
+        // 3. Masuk ke dashboard & tampilkan tombol Play/Pause melayang
+        loginCard.classList.add("opacity-0", "scale-95");
+        setTimeout(() => {
+          loginScreen.classList.add("hidden");
+          mainApp.classList.remove("hidden");
+          mainApp.classList.add("animate-fadeUp");
+
+          floatingMusicBtn.classList.remove("hidden");
+          floatingMusicBtn.classList.add("inline-flex");
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+
+          // Animasi progress bar Target Kebahagiaan Usia 22
+          setTimeout(() => {
+            document.getElementById("happiness-progress-bar").style.width = "100%";
+          }, 300);
+        }, 420);
+      } else {
+        triggerWrongPin();
+      }
+    }
+
+    // Event Keypad Angka
+    document.querySelectorAll(".keypad-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (currentPin.length < 6) {
+          currentPin += btn.dataset.num;
+          pinErrorText.classList.add("hidden");
+          updatePinUI();
+        }
+      });
+    });
+
+    document.getElementById("keypad-back").addEventListener("click", () => {
+      currentPin = currentPin.slice(0, -1);
+      pinErrorText.classList.add("hidden");
+      updatePinUI();
+    });
+
+    document.getElementById("keypad-clear").addEventListener("click", () => {
+      currentPin = "";
+      pinErrorText.classList.add("hidden");
+      updatePinUI();
+    });
+
+    document.getElementById("login-submit-btn").addEventListener("click", verifyPin);
+
+    pinInput.addEventListener("input", (e) => {
+      currentPin = e.target.value.replace(/\D/g, "").slice(0, 6);
+      pinErrorText.classList.add("hidden");
+      updatePinUI();
+    });
+
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") verifyPin();
+    });
+
+    /* =========================================================================
+       5. COUNTER REAL-TIME "TOTAL WAKTU BERSAMA"
+       ========================================================================= */
+    function startRelationshipCounter() {
+      const daysEl = document.getElementById("counter-days");
+      const hoursEl = document.getElementById("counter-hours");
+      const minutesEl = document.getElementById("counter-minutes");
+      const secondsEl = document.getElementById("counter-seconds");
+      const liveClockEl = document.getElementById("live-clock");
+      const captionEl = document.getElementById("anniversary-caption");
+
+      const startDateObj = new Date(`${CONFIG.anniversaryDate}T00:00:00`);
+      const formattedStart = startDateObj.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      captionEl.textContent = `Terhitung sejak ${formattedStart} (real-time)`;
+
+      const startTime = startDateObj.getTime();
+
+      function tick() {
+        const now = new Date();
+        const diffMs = Math.max(0, now.getTime() - startTime);
+
+        const totalSec = Math.floor(diffMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        const seconds = totalSec % 60;
+
+        daysEl.textContent = isNaN(days) ? "0" : days.toLocaleString("id-ID");
+        hoursEl.textContent = String(isNaN(hours) ? 0 : hours).padStart(2, "0");
+        minutesEl.textContent = String(isNaN(minutes) ? 0 : minutes).padStart(2, "0");
+        secondsEl.textContent = String(isNaN(seconds) ? 0 : seconds).padStart(2, "0");
+
+        liveClockEl.textContent = now.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* =========================================================================
+       6. SURAT UCAPAN INTERAKTIF (TYPING EFFECT)
+       ========================================================================= */
+    let typingTimer = null;
+    let typingIndex = 0;
+
+    const envelopeClosed = document.getElementById("envelope-closed");
+    const envelopeOpened = document.getElementById("envelope-opened");
+    const letterContentEl = document.getElementById("letter-content");
+    const letterSignatureEl = document.getElementById("letter-signature");
+    const skipTypingBtn = document.getElementById("skip-typing-btn");
+    const replayTypingBtn = document.getElementById("replay-typing-btn");
+
+    function finishTypingImmediately() {
+      clearTimeout(typingTimer);
+      letterContentEl.textContent = CONFIG.letterText;
+      skipTypingBtn.classList.add("hidden");
+      replayTypingBtn.classList.remove("hidden");
+      letterSignatureEl.classList.remove("hidden");
+    }
+
+    function startTypingLetter() {
+      clearTimeout(typingTimer);
+      typingIndex = 0;
+      letterContentEl.textContent = "";
+      letterSignatureEl.classList.add("hidden");
+      skipTypingBtn.classList.remove("hidden");
+      replayTypingBtn.classList.add("hidden");
+
+      function typeNext() {
+        if (typingIndex < CONFIG.letterText.length) {
+          letterContentEl.textContent += CONFIG.letterText.charAt(typingIndex);
+          typingIndex++;
+          const delay = CONFIG.letterText.charAt(typingIndex - 1) === "\n" ? 170 : 22;
+          typingTimer = setTimeout(typeNext, delay);
+        } else {
+          finishTypingImmediately();
+        }
+      }
+      typeNext();
+    }
+
+    document.getElementById("open-letter-btn").addEventListener("click", () => {
+      launchConfetti(120);
+      envelopeClosed.classList.add("hidden");
+      envelopeOpened.classList.remove("hidden");
+      envelopeOpened.classList.add("animate-fadeUp");
+      startTypingLetter();
+    });
+
+    skipTypingBtn.addEventListener("click", finishTypingImmediately);
+    replayTypingBtn.addEventListener("click", () => {
+      launchConfetti(60);
+      startTypingLetter();
+    });
+
+    /* =========================================================================
+       7. GALERI KENANGAN (SLIDER + TOUCH SWIPE)
+       ========================================================================= */
+    let currentSlide = 0;
+    const carouselTrack = document.getElementById("carousel-track");
+    const carouselDots = document.getElementById("carousel-dots");
+    const carouselViewport = document.getElementById("carousel-viewport");
+
+    function renderGallery() {
+      carouselTrack.innerHTML = "";
+      carouselDots.innerHTML = "";
+
+      CONFIG.galleryPhotos.forEach((photo, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "w-full flex-shrink-0";
+        slide.innerHTML = `
+          <div class="relative aspect-[16/10] sm:aspect-[16/9] bg-pinksoft overflow-hidden">
+            <img
+              src="${photo.url}"
+              alt="${photo.tag || 'Kenangan ' + (idx + 1)}"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x600/FFE4E9/590D22?text=Foto+Kenangan+${idx + 1}';"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm font-mono text-xs font-semibold text-pinkaccent border border-pinksoft shadow-sm">
+              ${photo.tag || `Memory #0${idx + 1}`}
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 bg-white text-center">
+            <p class="text-sm sm:text-base text-berry font-medium">${photo.caption}</p>
+          </div>
+        `;
+        carouselTrack.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `Ke foto ${idx + 1}`);
+        dot.addEventListener("click", () => goToSlide(idx));
+        carouselDots.appendChild(dot);
+      });
+
+      goToSlide(0);
+    }
+
+    function goToSlide(index) {
+      const total = CONFIG.galleryPhotos.length;
+      currentSlide = (index + total) % total;
+      carouselTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+      Array.from(carouselDots.children).forEach((dot, idx) => {
+        dot.className = idx === currentSlide
+          ? "h-2.5 w-7 rounded-full bg-pinkaccent transition-all duration-300"
+          : "h-2.5 w-2.5 rounded-full bg-pinkmid/50 hover:bg-pinkmid transition-all duration-300";
+      });
+    }
+
+    document.getElementById("carousel-prev").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("carousel-next").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+    // Touch Swipe untuk layar HP
+    let touchStartX = 0;
+    carouselViewport.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    carouselViewport.addEventListener("touchend", (e) => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) goToSlide(currentSlide + 1);
+        else goToSlide(currentSlide - 1);
+      }
+    }, { passive: true });
+
+    /* =========================================================================
+       8. SISTEM REDEEM VOUCHER DIGITAL (WHATSAPP)
+       ========================================================================= */
+    const STORAGE_KEY = "nanay_v22_claimed_vouchers";
+
+    function getClaimedVouchers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markVoucherClaimed(id) {
+      try {
+        const list = getClaimedVouchers();
+        if (!list.includes(id)) {
+          list.push(id);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+      } catch (err) {
+        console.warn("LocalStorage tidak tersedia:", err);
+      }
+    }
+
+    function renderVouchers() {
+      const grid = document.getElementById("voucher-grid");
+      const claimedList = getClaimedVouchers();
+      grid.innerHTML = "";
+
+      CONFIG.vouchers.forEach((voucher) => {
+        const isClaimed = claimedList.includes(voucher.id);
+        const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(voucher.waMessage)}`;
+
+        const card = document.createElement("div");
+        card.className = `relative bg-white rounded-3xl border ${
+          isClaimed ? "border-emerald-300 bg-emerald-50/30" : "border-pinkmid/45"
+        } shadow-md shadow-pinkmid/15 overflow-hidden flex flex-col justify-between transition hover:shadow-lg`;
+
+        card.innerHTML = `
+          <!-- Potongan Tiket Kiri & Kanan -->
+          <div class="hidden sm:block absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pinkbg border border-pinkmid/40"></div>
+          <div class="hidden sm:block absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-pinkbg border border-pinkmid/40"></div>
+
+          <!-- Bagian Atas Tiket -->
+          <div class="p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-pinksoft flex items-center justify-center text-2xl shadow-inner shrink-0">
+                  ${voucher.icon}
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] text-berry/60">${voucher.code}</span>
+                  <h3 class="font-serif text-lg sm:text-xl font-bold text-berry leading-tight">${voucher.title}</h3>
+                </div>
+              </div>
+
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
+                isClaimed
+                  ? "bg-emerald-100 text-emerald-700 border border-emerald-200"
+                  : "bg-pinksoft text-pinkaccent border border-pinkmid/40"
+              }">
+                ${isClaimed ? "✓ Diklaim" : "Tersedia"}
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-pinkaccent mb-1.5">${voucher.subtitle}</p>
+            <p class="text-xs sm:text-sm text-berry/80 leading-relaxed">${voucher.description}</p>
+          </div>
+
+          <!-- Garis Putus-Putus Kupon -->
+          <div class="border-t-2 border-dashed border-pinksoft mx-5"></div>
+
+          <!-- Bagian Bawah Tiket -->
+          <div class="p-5 sm:px-6 flex items-center justify-between gap-3">
+            <span class="font-mono text-[11px] text-berry/60">Berlaku: Khusus Nanay 💗</span>
+            <a
+              href="${waUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-voucher-id="${voucher.id}"
+              class="claim-voucher-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${
+                isClaimed
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                  : "bg-gradient-to-r from-pinkaccent to-pinkmid hover:opacity-95 text-white shadow-md shadow-pinkaccent/30"
+              }"
+            >
+              <span>${isClaimed ? "Kirim Ulang WA" : "Klaim Sekarang"}</span>
+              <span>↗</span>
+            </a>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll(".claim-voucher-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          markVoucherClaimed(btn.dataset.voucherId);
+          launchConfetti(55);
+          showToast("Voucher diklaim! Mengarahkan ke WhatsApp...", "🎟️");
+          renderVouchers();
+        });
+      });
+    }
+
+    document.getElementById("reset-vouchers-btn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      renderVouchers();
+      showToast("Status klaim voucher berhasil di-reset.", "↻");
+    });
+
+    /* =========================================================================
+       9. INISIALISASI APLIKASI
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("hero-name").textContent = CONFIG.nama;
+      document.getElementById("hero-age").textContent = CONFIG.umur;
+
+      startRelationshipCounter();
+      renderGallery();
+      renderVouchers();
+
+      document.getElementById("confetti-trigger-btn").addEventListener("click", () => {
+        launchConfetti(100);
+        showToast(`Yeay! Happy ${CONFIG.umur}nd Birthday ${CONFIG.nama}! 🎉`, "🎂");
+      });
+    });
+  </script>
+</body>
+</html>
